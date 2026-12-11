@@ -1,0 +1,46 @@
+{
+  "modelo": "Qwen/Qwen3-1.7B",
+  "entorno": "Kaggle, GPU T4, 10-dic-2026",
+  "duracion_segundos": 14989.8,
+  "instancias_busqueda": 100,
+  "instancias_validacion": 87,
+  "fase_1_backtracking": {
+    "config": {"rol": 3, "estrategia": 6, "formato": 0, "estilo": 0, "cierre": 3, "temperatura": 0.0},
+    "precision_busqueda": 0.15,
+    "nodos": 41,
+    "podas": 35,
+    "hojas_evaluadas": 1,
+    "configs_totales": 32768,
+    "consultas": 4100,
+    "segundos": 7211.6
+  },
+  "fase_2_coordenadas": {
+    "pasadas": [
+      {
+        "pasada": 1,
+        "precision": 0.18,
+        "config": {"rol": 1, "estrategia": 2, "formato": 0, "estilo": 0, "cierre": 3, "temperatura": 0.0}
+      },
+      {
+        "pasada": 2,
+        "precision": 0.18,
+        "config": {"rol": 1, "estrategia": 2, "formato": 0, "estilo": 0, "cierre": 3, "temperatura": 0.0}
+      }
+    ]
+  },
+  "mejor": {
+    "config": {"rol": 1, "estrategia": 2, "formato": 0, "estilo": 0, "cierre": 3, "temperatura": 0.0},
+    "precision_busqueda": 0.18,
+    "precision_validacion": 0.172
+  },
+  "consultas_totales": {"pedidas": 11200, "nuevas": 8300, "evaluaciones": 112},
+  "restricciones_que_mas_fallan_busqueda": [
+    ["last_word:last_word_sent", 8],
+    ["copy:copy", 6],
+    ["new:copy_span_idx", 5],
+    ["detectable_format:square_brackets", 4],
+    ["keywords:keyword_specific_position", 4]
+  ],
+  "fuente": "Registro (Logs) de la corrida del notebook proyecto_oraculo_kaggle.ipynb",
+  "nota_entrega": "La búsqueda eligió (1,2,0,0,3) por precisión en búsqueda. El complemento (notebook complemento_G04) midió validación: (3,6,0,0,3) 21.8 % vs (1,2,0,0,3) 17.2 %, así que se entrega (3,6,0,0,3)."
+}

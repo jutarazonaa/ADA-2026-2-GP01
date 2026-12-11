@@ -1,0 +1,4 @@
+{
+  "config": {"rol": 1, "estrategia": 2, "formato": 0, "estilo": 0, "cierre": 3},
+  "precision_busqueda_por_temperatura": {"0.0": 0.18, "0.3": 0.11, "0.7": 0.15}
+}
