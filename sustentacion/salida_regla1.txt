@@ -1,0 +1,16 @@
+Julián Esteban Tarazona Aguilar · Grupo G04
+Variante 1 · Eliminación sucesiva · Regla 1
+Función: algoritmos.successive_halving(..., regla=1, semilla=None)  ·  32 configuraciones (2 mejores opciones por ranura según el Paso A)
+Modelo: Qwen3-1.7B · Kaggle GPU T4 · notebook notebooka1ae622f71
+
+Configuración devuelta:
+  rol=1  estrategia=6  formato=0  estilo=0  cierre=3  temperatura=0.0
+Precisión sobre las 100 instancias de búsqueda: 17%
+
+Consultas pedidas: 2020  ·  tiempo: 16.5 min
+Eliminación: 32 -> 16 -> 8 -> 4 -> 2 -> 1  (ganadora 3,6,0,7,3 con 14%)
+Búsqueda local (una ranura a la vez, 100 instancias):
+  sube: estilo 7->0   14% -> 15%
+  sube: rol 3->1      15% -> 17%
+  ningún cambio de una ranura sube: óptimo local
+Validación (87 instancias): 17.2%
