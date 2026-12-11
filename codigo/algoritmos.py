@@ -221,7 +221,8 @@ def backtracking_poda(cont, opciones, instancias, temperatura=0.0,
 # ─────────────────────────────────────────────────────────────────────
 
 
-def successive_halving(cont, configs, instancias, n0=2, eta=2, semilla=0):
+def successive_halving(cont, configs, instancias, n0=2, eta=2, semilla=0,
+                       regla=0, opciones=None):
     """Ronda r: se evalúan |C_r| = ⌈|C|/η^r⌉ sobrevivientes con n_r = n0·η^r
     instancias (las PRIMERAS n_r de un orden fijo, para que la ronda r+1
     reuse el caché de la ronda r) y se queda la mejor 1/η.
@@ -231,13 +232,40 @@ def successive_halving(cont, configs, instancias, n0=2, eta=2, semilla=0):
     Si n_r supera n se usa n (tope): las rondas finales cuestan menos.
     Con caché, lo que paga la GPU en la ronda r ≥ 1 es solo n_r − n_{r−1}
     por sobreviviente.
+
+    Sustentación individual (Variante 1), parámetro `regla`:
+      0  versión entregada (sin cambios).
+      1  al salir de la última ronda se prueba cambiar el índice de UNA
+         ranura de la ganadora; si la precisión sobre todas las instancias
+         sube se acepta, y se sigue hasta que ningún cambio suba.
+         `opciones[r]` = índices a probar en la ranura r (por defecto 0..7).
+      2  la última ronda conserva las DOS mejores y devuelve la mejor de esas
+         dos medida sobre todas las instancias.
+      3  las configuraciones se parten en dos listas, la eliminación corre en
+         cada lista y se devuelve la de mayor precisión (sobre todas).
+    Devuelve (config ganadora, rondas). La precisión de la ganadora sobre
+    todas las instancias queda en rondas[-1]["precision_final"].
     """
+    if regla == 3:
+        mitad = len(configs) // 2
+        finalistas, rondas = [], []
+        for lista in (configs[:mitad], configs[mitad:]):
+            c, rr = successive_halving(cont, lista, instancias, n0, eta, semilla)
+            finalistas.append(c)
+            rondas += rr
+        mejor = max(finalistas, key=lambda c: cont.evaluar(c, instancias).precision)
+        rondas.append({"final": "regla 3", "precision_final":
+                       cont.evaluar(mejor, instancias).precision})
+        return mejor, rondas
+
     orden = list(instancias)
     random.Random(semilla).shuffle(orden)
     vivos = list(configs)
     rondas = []
     r = 0
     while len(vivos) > 1:
+        if regla == 2 and len(vivos) == 2:     # regla 2: no se elimina la final
+            break
         nr = min(n0 * eta ** r, len(orden))
         lote = orden[:nr]
         puntajes = [(cont.evaluar(c, lote).precision, i, c) for i, c in enumerate(vivos)]
@@ -245,9 +273,31 @@ def successive_halving(cont, configs, instancias, n0=2, eta=2, semilla=0):
         rondas.append({"ronda": r, "candidatos": len(vivos), "n_r": nr,
                        "mejor": puntajes[0][0]})
         quedan = max(1, math.ceil(len(vivos) / eta))
+        if regla == 2:
+            quedan = max(2, quedan)
         vivos = [c for _, _, c in puntajes[:quedan]]
         r += 1
-    return vivos[0], rondas
+
+    if regla == 2 and len(vivos) == 2:
+        vivos = [max(vivos, key=lambda c: cont.evaluar(c, instancias).precision)]
+    mejor = vivos[0]
+    p_mejor = cont.evaluar(mejor, instancias).precision
+
+    if regla == 1:
+        opciones = opciones or {k: range(8) for k in RANURAS}
+        subio = True
+        while subio:
+            subio = False
+            for k in RANURAS:
+                for o in opciones[k]:
+                    if o == mejor[k]:
+                        continue
+                    vecina = dict(mejor, **{k: o})
+                    p = cont.evaluar(vecina, instancias).precision
+                    if p > p_mejor:
+                        mejor, p_mejor, subio = vecina, p, True
+    rondas.append({"final": f"regla {regla}", "precision_final": p_mejor})
+    return mejor, rondas
 
 
 def costo_sh_teorico(C, n0, eta=2, n=None):
