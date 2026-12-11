@@ -259,7 +259,8 @@ def successive_halving(cont, configs, instancias, n0=2, eta=2, semilla=0,
         return mejor, rondas
 
     orden = list(instancias)
-    random.Random(semilla).shuffle(orden)
+    if semilla is not None:              # semilla=None: orden original
+        random.Random(semilla).shuffle(orden)
     vivos = list(configs)
     rondas = []
     r = 0
